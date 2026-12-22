@@ -1,0 +1,2 @@
+export function calculatePoints({isCorrect,responseMs,durationMs}){if(!isCorrect)return 0;const duration=Math.max(1,durationMs);const ratio=Math.max(0,Math.min(1,(duration-responseMs)/duration));return 500+Math.round(500*ratio);}
+export function secondsRemaining(startedAt,durationSeconds){return Math.max(0,Math.ceil(durationSeconds-(Date.now()-startedAt)/1000));}
