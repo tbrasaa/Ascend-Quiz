@@ -1,0 +1,4 @@
+import { supabase, isSupabaseConfigured } from "../../lib/supabase.js";
+export async function signInAdmin(email,password){if(!isSupabaseConfigured) throw new Error("Supabase belum dikonfigurasi. Isi .env.local terlebih dahulu."); const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error) throw error; return data;}
+export async function signOutAdmin(){if(!supabase)return; const {error}=await supabase.auth.signOut(); if(error)throw error;}
+export async function getAdminSession(){if(!supabase)return null; const {data,error}=await supabase.auth.getSession(); if(error)throw error; return data.session;}
