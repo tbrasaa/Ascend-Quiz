@@ -1,0 +1,18 @@
+create extension if not exists pgcrypto;
+create table if not exists public.quiz_sessions (id uuid primary key default gen_random_uuid(), code text unique not null, title text not null default 'ASCEND QUIZ', status text not null default 'waiting' check(status in ('waiting','active','finished')), current_question integer not null default 0, created_at timestamptz not null default now());
+create table if not exists public.questions (id uuid primary key default gen_random_uuid(), session_id uuid not null references public.quiz_sessions(id) on delete cascade, position integer not null, prompt text not null, options jsonb not null, correct_option integer not null, duration_seconds integer not null default 20, unique(session_id,position));
+create table if not exists public.participants (id uuid primary key default gen_random_uuid(), session_id uuid not null references public.quiz_sessions(id) on delete cascade, display_name text not null, score integer not null default 0, correct_answers integer not null default 0, joined_at timestamptz not null default now());
+create table if not exists public.answers (id uuid primary key default gen_random_uuid(), participant_id uuid not null references public.participants(id) on delete cascade, question_id uuid not null references public.questions(id) on delete cascade, selected_option integer not null, is_correct boolean not null, response_ms integer not null, points integer not null default 0, answered_at timestamptz not null default now(), unique(participant_id,question_id));
+alter table public.quiz_sessions enable row level security;
+alter table public.questions enable row level security;
+alter table public.participants enable row level security;
+alter table public.answers enable row level security;
+create policy "sessions readable" on public.quiz_sessions for select to anon using(true);
+create policy "questions readable" on public.questions for select to anon using(true);
+create policy "participants readable" on public.participants for select to anon using(true);
+create policy "participants join" on public.participants for insert to anon with check(char_length(trim(display_name)) between 2 and 40);
+create policy "answers readable" on public.answers for select to anon using(true);
+create policy "answers submit" on public.answers for insert to anon with check(response_ms between 0 and 120000);
+alter publication supabase_realtime add table public.quiz_sessions;
+alter publication supabase_realtime add table public.participants;
+alter publication supabase_realtime add table public.answers;
