@@ -1,0 +1,4 @@
+import {supabase} from "../../lib/supabase.js";
+export async function createQuizSession(title="ASCEND QUIZ"){const code="ASC"+Math.random().toString(36).slice(2,7).toUpperCase();const {data,error}=await supabase.from("quiz_sessions").insert({title,code,status:"waiting"}).select().single();if(error)throw error;return data;}
+export async function updateQuizStatus(id,status){const {data,error}=await supabase.from("quiz_sessions").update({status}).eq("id",id).select().single();if(error)throw error;return data;}
+export async function listParticipants(id){const {data,error}=await supabase.from("participants").select("id,display_name,score,correct_answers").eq("session_id",id).order("joined_at");if(error)throw error;return data||[];}
