@@ -1,0 +1,3 @@
+import {supabase} from "../../lib/supabase.js";
+export async function getLeaderboard(sessionId){const {data,error}=await supabase.from("participants").select("id,display_name,score,correct_answers").eq("session_id",sessionId).order("score",{ascending:false});if(error)throw error;return data||[];}
+export function watchLeaderboard(sessionId,onUpdate){return supabase.channel("ascend-ranking-"+sessionId).on("postgres_changes",{event:"*",schema:"public",table:"participants",filter:"session_id=eq."+sessionId},onUpdate).subscribe();}
