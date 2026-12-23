@@ -315,12 +315,23 @@ revoke all on public.profiles, public.quiz_sessions, public.questions, public.pa
 grant select on public.profiles to authenticated;
 grant select on public.quiz_sessions to authenticated;
 
+revoke execute on function public.is_session_host(uuid) from public, anon, authenticated;
+revoke execute on function public.host_create_session(text) from public, anon;
+revoke execute on function public.host_add_question(uuid, integer, text, jsonb, integer, integer) from public, anon;
+revoke execute on function public.host_start_session(uuid) from public, anon;
+revoke execute on function public.host_advance_question(uuid) from public, anon;
+revoke execute on function public.host_finish_session(uuid) from public, anon;
+revoke execute on function public.join_quiz(text, text) from public;
+revoke execute on function public.participant_get_current_question(uuid, text) from public;
+revoke execute on function public.participant_submit_answer(uuid, text, integer) from public;
+revoke execute on function public.get_session_leaderboard(text) from public;
+
+grant execute on function public.join_quiz(text, text) to anon, authenticated;
+grant execute on function public.participant_get_current_question(uuid, text) to anon, authenticated;
+grant execute on function public.participant_submit_answer(uuid, text, integer) to anon, authenticated;
+grant execute on function public.get_session_leaderboard(text) to anon, authenticated;
 grant execute on function public.host_create_session(text) to authenticated;
 grant execute on function public.host_add_question(uuid, integer, text, jsonb, integer, integer) to authenticated;
 grant execute on function public.host_start_session(uuid) to authenticated;
 grant execute on function public.host_advance_question(uuid) to authenticated;
 grant execute on function public.host_finish_session(uuid) to authenticated;
-grant execute on function public.join_quiz(text, text) to anon, authenticated;
-grant execute on function public.participant_get_current_question(uuid, text) to anon, authenticated;
-grant execute on function public.participant_submit_answer(uuid, text, integer) to anon, authenticated;
-grant execute on function public.get_session_leaderboard(text) to anon, authenticated;
