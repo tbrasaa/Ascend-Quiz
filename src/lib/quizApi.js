@@ -1,9 +1,7 @@
 import { supabase, isSupabaseConfigured } from "./supabase.js";
 
 const requireClient = () => {
-  if (!isSupabaseConfigured || !supabase) {
-    throw new Error("Supabase belum dikonfigurasi. Periksa file .env.local.");
-  }
+  if (!isSupabaseConfigured || !supabase) throw new Error("Supabase belum dikonfigurasi. Periksa file .env.local.");
   return supabase;
 };
 
@@ -18,12 +16,10 @@ export async function signInAdmin(email, password) {
   const client = requireClient();
   const result = unwrap(await client.auth.signInWithPassword({ email, password }));
   const profile = unwrap(await client.from("profiles").select("role").eq("id", result.user.id).single());
-
   if (profile.role !== "admin") {
     await client.auth.signOut();
     throw new Error("Akun ini tidak memiliki akses admin.");
   }
-
   return result;
 }
 
@@ -36,7 +32,6 @@ export async function getAdminSession() {
   const { data, error } = await client.auth.getSession();
   if (error) throw new Error(error.message);
   if (!data.session) return null;
-
   const profile = unwrap(await client.from("profiles").select("role").eq("id", data.session.user.id).single());
   return profile.role === "admin" ? data.session : null;
 }
@@ -69,17 +64,31 @@ export async function finishQuizSession(sessionId) {
   return unwrap(await requireClient().rpc("host_finish_session", { p_session_id: sessionId }));
 }
 
-export async function joinQuiz(code, displayName) {
+export async function getHostSession(sessionId) {
+  const client = requireClient();
+  return unwrap(await client.from("quiz_sessions").select("*").eq("id", sessionId).single());
+}
+
+export async function getHostParticipants(sessionId) {
+  const client = requireClient();
+  return unwrap(await client.from("participants").select("id, display_name, class_name, score, correct_answers, joined_at").eq("session_id", sessionId).order("joined_at"));
+}
+
+export async function joinQuiz(code, displayName, className) {
   const data = unwrap(await requireClient().rpc("join_quiz", {
     p_code: code.trim().toUpperCase(),
-    p_display_name: displayName.trim()
+    p_display_name: displayName.trim(),
+    p_class_name: className.trim()
   }));
   const participant = data[0];
   sessionStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify({
     participantId: participant.participant_id,
     accessToken: participant.access_token,
     sessionId: participant.session_id,
-    sessionTitle: participant.session_title
+    sessionTitle: participant.session_title,
+    code: code.trim().toUpperCase(),
+    displayName: displayName.trim(),
+    className: className.trim()
   }));
   return participant;
 }
@@ -113,7 +122,5 @@ export async function submitQuizAnswer(selectedOption) {
 }
 
 export async function getQuizLeaderboard(code) {
-  return unwrap(await requireClient().rpc("get_session_leaderboard", {
-    p_code: code.trim().toUpperCase()
-  }));
+  return unwrap(await requireClient().rpc("get_session_leaderboard", { p_code: code.trim().toUpperCase() }));
 }
