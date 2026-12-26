@@ -18,8 +18,8 @@ function Home() {
     <section className="hero page-shell">
       <div className="hero-copy">
         <span className="eyebrow"><Sparkles size={14}/> A STEP CLOSER TO EXCELLENCE</span>
-        <h1>Think fast.<br/><em>Rise higher.</em></h1>
-        <p className="hero-description">Saatnya tunjukkan kemampuan terbaikmu. Masuk ke arena ASCEND dan jadilah bagian dari perjalanan menuju keunggulan.</p>
+        <h1>Rise with purpose.<br/><em>Reach your future.</em></h1>
+        <p className="hero-description">Setiap langkah adalah bagian dari perjalanan. Tunjukkan pengetahuan, keteguhan, dan keberanianmu untuk terus berkembang bersama ASCEND.</p>
         <form className="join-form" onSubmit={e=>{e.preventDefault();nav("/join?code="+encodeURIComponent(code.trim().toUpperCase()));}}>
           <label htmlFor="game-code">PUNYA KODE PERMAINAN?</label>
           <div className="join-input-row"><input id="game-code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} maxLength={8} placeholder="Masukkan kode" required/><button type="submit">Gabung sekarang <ArrowRight size={17}/></button></div>
@@ -28,7 +28,7 @@ function Home() {
       </div>
       <div className="hero-visual" aria-label="Ilustrasi kompetisi ASCEND">
         <div className="visual-glow"/><div className="visual-ring ring-one"/><div className="visual-ring ring-two"/>
-        <div className="hero-emblem"><img src="/images/ascend-logo.webp" alt="Logo ASCEND"/><span>KNOWLEDGE • COURAGE • EXCELLENCE</span></div>
+        <div className="hero-emblem"><img src="/images/ascend-logo.webp" alt="Logo ASCEND"/><span>RISE • REACH • ASCEND</span></div>
         <div className="float-card float-top"><Zap size={17}/><span><b>Think faster</b><small>Every second counts</small></span></div>
         <div className="float-card float-bottom"><Trophy size={19}/><span><b>Your moment to shine</b><small>Climb the leaderboard</small></span></div>
         <span className="visual-spark spark-a">✳</span><span className="visual-spark spark-b">✦</span>
@@ -39,7 +39,7 @@ function Home() {
       <article><span className="feature-icon"><Award/></span><div><b>Earn your points</b><small>Kecepatan dan ketepatan berarti.</small></div></article>
       <article><span className="feature-icon"><Trophy/></span><div><b>Reach the top</b><small>Buktikan dirimu di leaderboard.</small></div></article>
     </section>
-    <section className="how-section page-shell"><span className="eyebrow">YOUR JOURNEY STARTS HERE</span><h2>Three steps to <em>ASCEND.</em></h2><div className="how-grid"><article><b>01</b><h3>Join the arena</h3><p>Masukkan kode permainan dan identitas peserta.</p></article><article><b>02</b><h3>Play with purpose</h3><p>Jawab setiap pertanyaan sebelum waktu habis.</p></article><article><b>03</b><h3>Claim your place</h3><p>Pantau skor dan raih posisi terbaikmu.</p></article></div></section>
+    <section className="how-section page-shell"><span className="eyebrow">YOUR JOURNEY STARTS HERE</span><h2>The journey to <em>excellence.</em></h2><div className="how-grid"><article><b>01</b><h3>Join the arena</h3><p>Masukkan kode permainan dan identitas peserta.</p></article><article><b>02</b><h3>Play with purpose</h3><p>Jawab setiap pertanyaan sebelum waktu habis.</p></article><article><b>03</b><h3>Claim your place</h3><p>Pantau skor dan raih posisi terbaikmu.</p></article></div></section>
     <footer className="site-footer"><Brand light/><span>A STEP CLOSER TO EXCELLENCE AND NEW DIRECTION</span><small>© {new Date().getFullYear()} ASCEND QUIZ</small></footer>
   </main>;
 }
