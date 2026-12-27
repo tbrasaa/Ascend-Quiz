@@ -277,3 +277,15 @@ body:has(.host-page){
  .history-item{align-items:flex-start;flex-direction:column;gap:12px}
  .history-meta{justify-items:start}
 }
+
+
+.history-item[role="button"]{width:100%;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.history-item[role="button"]:hover{background:#f7ecd5;border-color:#a9824f;transform:translateY(-1px)}
+.history-item[role="button"]:focus-visible{outline:2px solid var(--maroon);outline-offset:3px}
+.history-back{width:auto;margin:0 0 22px}
+.session-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.session-detail-grid>div{display:grid;gap:6px;padding:15px;border:1px solid rgba(90,47,29,.2);border-radius:4px;background:#fff8e9}
+.session-detail-grid span{font-size:10px;color:var(--muted)}
+.session-detail-grid strong{font:600 14px 'DM Sans',sans-serif;color:var(--wine);overflow-wrap:anywhere}
+.history-detail-note{font-size:11px;line-height:1.7;color:var(--muted);margin:10px 0 0}
+@media(max-width:560px){.session-detail-grid{grid-template-columns:1fr}}
