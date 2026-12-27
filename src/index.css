@@ -137,3 +137,80 @@ body{background:var(--cream)}
 .hero-description{font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.8}
 .hero-emblem span{font-family:'DM Sans',sans-serif}
 .how-grid article>b{font-family:'Space Grotesk',sans-serif}
+
+
+/* Host dashboard layout and typography refinements */
+html,body,#root{min-height:100%}
+body:has(.host-page){
+  background-color:var(--cream);
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(217,182,109,.19),transparent 32%),
+    radial-gradient(ellipse at 90% 82%,rgba(134,28,53,.09),transparent 34%),
+    repeating-linear-gradient(0deg,rgba(91,55,30,.018) 0,rgba(91,55,30,.018) 1px,transparent 1px,transparent 4px);
+  background-attachment:fixed;
+}
+.host-page{
+  min-height:100vh;
+  padding:0 32px 40px;
+  background:transparent;
+  font-family:'DM Sans',sans-serif;
+  line-height:1.6;
+}
+.host-page .topbar{min-height:80px}
+.host-page .dashboard-head{padding:48px 0 30px}
+.host-page .dashboard-head h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(40px,5vw,52px);
+  line-height:1.14;
+  letter-spacing:-1.8px;
+  margin:14px 0 12px;
+}
+.host-page .dashboard-head p{
+  margin:0;
+  line-height:1.7;
+}
+.host-page .host-create h2,
+.host-page .host-controls h2,
+.host-page .question-builder h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(21px,2.4vw,25px);
+  line-height:1.25;
+  letter-spacing:-.7px;
+  margin:12px 0 10px;
+}
+.host-page .host-create>p,
+.host-page .host-controls>p{
+  line-height:1.75;
+  margin:0 0 16px;
+}
+.host-page .host-create label,
+.host-page .question-builder label{
+  display:block;
+  margin:14px 0 7px;
+  line-height:1.45;
+}
+.host-page .host-create input,
+.host-page .question-builder input,
+.host-page .question-builder textarea,
+.host-page .question-builder select{
+  display:block;
+  line-height:1.5;
+}
+.host-page .host-create input{min-height:54px}
+.host-page .host-create .full-button{
+  min-height:56px;
+  margin-top:14px;
+  line-height:1.35;
+}
+.host-page .panel{overflow:hidden}
+.host-page .host-footer{line-height:1.5}
+@media(max-width:800px){
+  .host-page{padding:0 22px 32px}
+  .host-page .dashboard-head{padding:36px 0 25px}
+}
+@media(max-width:560px){
+  .host-page{padding:0 18px 28px}
+  .host-page .topbar{min-height:72px}
+  .host-page .dashboard-head h1{font-size:39px;letter-spacing:-1.3px}
+  .host-page .host-create{padding:24px 20px}
+}
