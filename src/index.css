@@ -214,3 +214,25 @@ body:has(.host-page){
   .host-page .dashboard-head h1{font-size:39px;letter-spacing:-1.3px}
   .host-page .host-create{padding:24px 20px}
 }
+
+
+.host-page .add-option-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  margin:10px 0 4px;
+  padding:11px 15px;
+  border:1px dashed #a9824f;
+  border-radius:4px;
+  background:#ead8b8;
+  color:var(--wine);
+  font:700 12px 'DM Sans',sans-serif;
+  letter-spacing:.2px;
+  transition:background .2s,border-color .2s;
+}
+.host-page .add-option-button:hover{
+  background:#f1dfbd;
+  border-color:var(--maroon);
+}
