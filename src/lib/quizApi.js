@@ -64,6 +64,12 @@ export async function finishQuizSession(sessionId) {
   return unwrap(await requireClient().rpc("host_finish_session", { p_session_id: sessionId }));
 }
 
+
+export async function getAdminSessions() {
+  const client = requireClient();
+  return unwrap(await client.from("quiz_sessions").select("id, title, code, status, created_at, started_at, finished_at, current_question").order("created_at", { ascending: false }));
+}
+
 export async function getHostSession(sessionId) {
   const client = requireClient();
   return unwrap(await client.from("quiz_sessions").select("*").eq("id", sessionId).single());
