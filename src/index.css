@@ -236,3 +236,44 @@ body:has(.host-page){
   background:#f1dfbd;
   border-color:var(--maroon);
 }
+
+
+.admin-nav{display:flex;align-items:center;gap:9px}
+.admin-nav-button{
+  min-height:40px;padding:9px 14px;border:1px solid rgba(59,7,24,.22);
+  border-radius:4px;background:transparent;color:var(--wine);
+  font:700 11px 'DM Sans',sans-serif;letter-spacing:.2px;cursor:pointer;
+}
+.admin-nav-button:hover,.admin-nav-button.active{background:#ead8b8;border-color:#a9824f}
+.session-history{width:100%;padding:28px;margin-bottom:28px}
+.session-history .section-heading{align-items:center;gap:15px}
+.session-history .section-heading h2{font:700 25px/1.25 'Space Grotesk',sans-serif;margin:8px 0}
+.session-history .section-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.history-refresh{width:auto;margin:0;white-space:nowrap}
+.history-list{display:grid;gap:11px}
+.history-item{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:17px 18px;border:1px solid rgba(90,47,29,.2);border-radius:4px;
+  background:#fff8e9;
+}
+.history-date{color:var(--muted);font-size:10px}
+.history-main h3{margin:6px 0;font:700 17px 'Space Grotesk',sans-serif;color:var(--wine)}
+.history-code{font:700 10px 'DM Sans',sans-serif;letter-spacing:1.5px;color:var(--maroon)}
+.history-meta{display:grid;justify-items:end;gap:7px}
+.history-meta small{font-size:9px;color:var(--muted)}
+.history-status{padding:6px 10px;border-radius:3px;font:700 9px 'DM Sans',sans-serif;letter-spacing:.5px}
+.status-waiting{background:#f2dfbd;color:#80551a}
+.status-active{background:#dcebdc;color:#28613b}
+.status-finished{background:#ead8b8;color:var(--wine)}
+.history-empty{display:grid;justify-items:center;gap:10px;padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}
+.history-empty strong{font:700 18px 'Space Grotesk',sans-serif;color:var(--wine)}
+.history-empty .full-button{max-width:230px;margin-top:8px}
+@media(max-width:560px){
+ .admin-nav{gap:5px}
+ .admin-nav-button{padding:8px 9px;font-size:9px}
+ .admin-nav .logout-button{font-size:0;gap:0;padding:9px}
+ .session-history{padding:21px 16px}
+ .session-history .section-heading{align-items:flex-start;flex-direction:column}
+ .history-item{align-items:flex-start;flex-direction:column;gap:12px}
+ .history-meta{justify-items:start}
+}
