@@ -52,6 +52,29 @@ export async function addQuizQuestion(sessionId, question) {
   }));
 }
 
+export async function getHostQuestions(sessionId) {
+  return unwrap(await requireClient().from("questions").select("id, position, prompt, options, correct_option, duration_seconds").eq("session_id", sessionId).order("position"));
+}
+
+export async function updateDraftSessionTitle(sessionId, title) {
+  return unwrap(await requireClient().rpc("host_update_session_title", { p_session_id: sessionId, p_title: title }));
+}
+
+export async function updateQuizQuestion(sessionId, questionId, question) {
+  return unwrap(await requireClient().rpc("host_update_question", {
+    p_session_id: sessionId,
+    p_question_id: questionId,
+    p_prompt: question.prompt,
+    p_options: question.options,
+    p_correct_option: question.correctOption,
+    p_duration_seconds: question.durationSeconds ?? 20
+  }));
+}
+
+export async function deleteQuizQuestion(sessionId, questionId) {
+  return unwrap(await requireClient().rpc("host_delete_question", { p_session_id: sessionId, p_question_id: questionId }));
+}
+
 export async function startQuizSession(sessionId) {
   return unwrap(await requireClient().rpc("host_start_session", { p_session_id: sessionId }));
 }
