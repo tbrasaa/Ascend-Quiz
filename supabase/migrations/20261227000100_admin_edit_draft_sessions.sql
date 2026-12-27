@@ -63,3 +63,22 @@ revoke execute on function public.host_delete_question(uuid, uuid) from public, 
 grant execute on function public.host_update_session_title(uuid, text) to authenticated;
 grant execute on function public.host_update_question(uuid, uuid, text, jsonb, integer, integer) to authenticated;
 grant execute on function public.host_delete_question(uuid, uuid) to authenticated;
+
+create or replace function public.host_get_questions(p_session_id uuid)
+returns table(id uuid, position integer, prompt text, options jsonb, correct_option integer, duration_seconds integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_session_host(p_session_id) then raise exception 'Akses host ditolak.'; end if;
+  return query
+  select q.id, q.position, q.prompt, q.options, q.correct_option, q.duration_seconds
+  from public.questions q
+  where q.session_id = p_session_id
+  order by q.position;
+end;
+$$;
+
+revoke execute on function public.host_get_questions(uuid) from public, anon;
+grant execute on function public.host_get_questions(uuid) to authenticated;
