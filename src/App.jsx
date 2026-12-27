@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Award, CheckCircle2, Clock3, Crown, GraduationCap, LogOut, Medal, ShieldCheck, Sparkles, Trophy, Users, Zap } from "lucide-react";
-import { addQuizQuestion, advanceQuizQuestion, clearParticipantCredential, createQuizSession, deleteQuizQuestion, finishQuizSession, getCurrentQuestion, getHostQuestions, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer, updateDraftSessionTitle, updateQuizQuestion } from "./lib/quizApi.js";
+import { addQuizQuestion, advanceQuizQuestion, clearParticipantCredential, createQuizSession, deleteQuizQuestion, finishQuizSession, getCurrentQuestion, getHostQuestions, getHostSession, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer, updateDraftSessionTitle, updateQuizQuestion } from "./lib/quizApi.js";
 
 function Brand({light=false}) {
   return <Link className={`brand ${light ? "brand-light" : ""}`} to="/">
