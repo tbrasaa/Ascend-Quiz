@@ -53,7 +53,7 @@ export async function addQuizQuestion(sessionId, question) {
 }
 
 export async function getHostQuestions(sessionId) {
-  return unwrap(await requireClient().from("questions").select("id, position, prompt, options, correct_option, duration_seconds").eq("session_id", sessionId).order("position"));
+  return unwrap(await requireClient().rpc("host_get_questions", { p_session_id: sessionId }));
 }
 
 export async function updateDraftSessionTitle(sessionId, title) {
