@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Award, CheckCircle2, Clock3, Crown, GraduationCap, LogOut, Medal, ShieldCheck, Sparkles, Trophy, Users, Zap } from "lucide-react";
-import { addQuizQuestion, advanceQuizQuestion, clearParticipantCredential, createQuizSession, finishQuizSession, getCurrentQuestion, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer } from "./lib/quizApi.js";
+import { addQuizQuestion, advanceQuizQuestion, clearParticipantCredential, createQuizSession, deleteQuizQuestion, finishQuizSession, getCurrentQuestion, getHostQuestions, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer, updateDraftSessionTitle, updateQuizQuestion } from "./lib/quizApi.js";
 
 function Brand({light=false}) {
   return <Link className={`brand ${light ? "brand-light" : ""}`} to="/">
@@ -89,17 +89,125 @@ function Admin() {
 }
 
 function Host() {
-  const [session,setSession]=useState(null);const [view,setView]=useState("create");const [history,setHistory]=useState([]);const [historyBusy,setHistoryBusy]=useState(false);const [historyError,setHistoryError]=useState("");const [selectedSession,setSelectedSession]=useState(null);const [title,setTitle]=useState("ASCEND QUIZ");const [prompt,setPrompt]=useState("");const [opts,setOpts]=useState(["",""]);const [correct,setCorrect]=useState("0");const [count,setCount]=useState(0);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
-  async function loadHistory(){setHistoryBusy(true);setHistoryError("");try{setHistory(await getAdminSessions());}catch(e){setHistoryError(e.message);}finally{setHistoryBusy(false);}}
-  async function create(){setBusy(true);setMessage("");try{setSession(await createQuizSession(title));setMessage("Kode sesi berhasil dibuat.");setView("create");}catch(e){setMessage(e.message);}finally{setBusy(false);}}
-  async function add(e){e.preventDefault();setBusy(true);setMessage("");try{await addQuizQuestion(session.session_id,{position:count+1,prompt,options:opts.filter(Boolean),correctOption:Number(correct),durationSeconds:20});setCount(count+1);setPrompt("");setOpts(["",""]);setCorrect("0");setMessage("Soal berhasil disimpan.");}catch(e){setMessage(e.message);}finally{setBusy(false);}}
-  async function action(fn){setBusy(true);setMessage("");try{await fn(session.session_id);setMessage("Perintah berhasil dijalankan.");}catch(e){setMessage(e.message);}finally{setBusy(false);}}
-  return <main className="host-page page-shell"><header className="topbar"><Brand/><div className="admin-nav"><button className={view==="create"?"admin-nav-button active":"admin-nav-button"} onClick={()=>setView("create")}>Buat sesi</button><button className={view==="history"?"admin-nav-button active":"admin-nav-button"} onClick={()=>{setView("history");loadHistory();}}>Riwayat sesi</button><button className="logout-button" onClick={async()=>{await signOutAdmin();location.href="/admin";}}><LogOut size={16}/> Keluar</button></div></header><section className="dashboard-head"><span className="eyebrow"><ShieldCheck size={15}/> ADMIN CONTROL CENTER</span><h1>Dashboard <em>Admin.</em></h1><p>Kelola sesi dan pastikan kompetisi berjalan lancar.</p></section>
-    {view==="detail"&&selectedSession?<section className="panel session-history"><button className="secondary-button history-back" onClick={()=>setView("history")}>← Kembali ke riwayat</button><span className="eyebrow">SESSION DETAILS</span><h2>{selectedSession.title}</h2><div className="session-detail-grid"><div><span>Kode permainan</span><strong>{selectedSession.code}</strong></div><div><span>Status sesi</span><strong>{selectedSession.status==="finished"?"Selesai":selectedSession.status==="active"?"Berlangsung":"Menunggu"}</strong></div><div><span>Dibuat pada</span><strong>{new Date(selectedSession.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</strong></div><div><span>Pertanyaan aktif/terakhir</span><strong>{selectedSession.current_question}</strong></div><div><span>Dimulai pada</span><strong>{selectedSession.started_at?new Date(selectedSession.started_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Belum dimulai"}</strong></div><div><span>Selesai pada</span><strong>{selectedSession.finished_at?new Date(selectedSession.finished_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Belum selesai"}</strong></div></div><p className="history-detail-note">Detail sesi tersimpan dapat dilihat kembali di sini. Sesi yang sudah selesai tidak dapat dijalankan ulang.</p></section>:null}{view==="history"?<section className="panel session-history"><div className="section-heading"><div><span className="eyebrow">SESSION ARCHIVE</span><h2>Riwayat sesi quiz</h2><p>Daftar kompetisi yang pernah dibuat oleh akun admin ini.</p></div><button className="secondary-button history-refresh" onClick={loadHistory} disabled={historyBusy}>{historyBusy?"Memuat...":"↻ Refresh"}</button></div>{historyBusy?<p className="history-empty">Memuat riwayat sesi...</p>:historyError?<p className="notice">{historyError}</p>:history.length===0?<div className="history-empty"><strong>Belum ada riwayat sesi.</strong><span>Sesi yang kamu buat akan muncul di sini.</span><button className="full-button" onClick={()=>setView("create")}>Buat sesi pertama</button></div>:<div className="history-list">{history.map(item=><article className="history-item" key={item.id} role="button" tabIndex={0} onClick={()=>{setSelectedSession(item);setView("detail");}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelectedSession(item);setView("detail");}}}><div className="history-main"><span className="history-date">{new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><h3>{item.title}</h3><span className="history-code">KODE: {item.code}</span></div><div className="history-meta"><span className={`history-status status-${item.status}`}>{item.status==="finished"?"Selesai":item.status==="active"?"Berlangsung":"Menunggu"}</span><small>{item.current_question} soal berjalan/terakhir</small></div></article>)}</div>}</section>:!session?<section className="panel host-create"><span className="eyebrow">NEW COMPETITION</span><h2>Buat sesi permainan</h2><p>Mulai dengan menentukan judul kompetisi ASCEND.</p><label>Judul sesi</label><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button className="full-button" onClick={create} disabled={busy}>Buat sesi baru <ArrowRight size={17}/></button></section>:<>
-      <section className="session-banner"><div><span className="eyebrow">GAME PIN</span><h2>{session.session_code}</h2><p>Bagikan kode ini kepada peserta untuk bergabung.</p></div><div className="session-stat"><Users size={21}/><b>15</b><small>MAKS. PERTANYAAN</small></div></section>
-      <div className="host-grid"><section className="panel question-builder"><div className="section-heading"><div><span className="eyebrow">QUESTION BUILDER</span><h2>Tambah pertanyaan</h2></div><span className="question-counter">{count}/15</span></div>{count<15?<form onSubmit={add}><label>Pertanyaan {count+1}</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={1000} rows={3} placeholder="Tulis pertanyaan di sini..." required/>{opts.map((v,i)=><div key={i} className="option-field"><label>Opsi {String.fromCharCode(65+i)}</label><input value={v} onChange={e=>setOpts(old=>old.map((x,j)=>i===j?e.target.value:x))} placeholder={`Tulis opsi ${String.fromCharCode(65+i)}`} required/></div>)}{opts.length<6&&<button type="button" className="add-option-button" onClick={()=>setOpts(old=>[...old,""])}>+ Tambah opsi</button>}<label>Jawaban yang benar</label><select value={correct} onChange={e=>setCorrect(e.target.value)}>{opts.map((_,i)=><option value={i} key={i}>Opsi {String.fromCharCode(65+i)}</option>)}</select><button className="full-button" disabled={busy}>Simpan pertanyaan <CheckCircle2 size={17}/></button></form>:<p className="notice">Semua 15 pertanyaan sudah ditambahkan.</p>}</section>
-      <section className="panel host-controls"><span className="eyebrow">LIVE CONTROL</span><h2>Kontrol permainan</h2><p>Pastikan seluruh pertanyaan sudah siap sebelum memulai sesi.</p><div className="control-progress"><span style={{width:`${(count/15)*100}%`}}/></div><div className="control-progress-label"><span>Soal tersimpan</span><b>{count} / 15</b></div><button className="full-button" disabled={busy||count===0} onClick={()=>action(startQuizSession)}>Mulai kompetisi <Zap size={17}/></button><button className="secondary-button" disabled={busy} onClick={()=>action(advanceQuizQuestion)}>Soal berikutnya / akhiri</button><button className="danger-button" disabled={busy} onClick={()=>action(finishQuizSession)}>Akhiri sesi sekarang</button></section></div>
-    </>}{message&&<p className="notice host-message">{message}</p>}<footer className="host-footer">ASCEND QUIZ · ADMIN CONSOLE</footer></main>;
+  const [session,setSession]=useState(null);
+  const [view,setView]=useState("create");
+  const [history,setHistory]=useState([]);
+  const [historyBusy,setHistoryBusy]=useState(false);
+  const [historyError,setHistoryError]=useState("");
+  const [title,setTitle]=useState("ASCEND QUIZ");
+  const [prompt,setPrompt]=useState("");
+  const [opts,setOpts]=useState(["",""]);
+  const [correct,setCorrect]=useState("0");
+  const [questions,setQuestions]=useState([]);
+  const [editingId,setEditingId]=useState(null);
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
+
+  async function loadHistory(){
+    setHistoryBusy(true);setHistoryError("");
+    try{setHistory(await getAdminSessions());}catch(e){setHistoryError(e.message);}
+    finally{setHistoryBusy(false);}
+  }
+  async function openSession(item){
+    setBusy(true);setMessage("");
+    try{
+      const full=await getHostSession(item.id);
+      const draft=full.status==="waiting";
+      const qs=await getHostQuestions(item.id);
+      setSession({session_id:full.id,session_code:full.code,title:full.title,status:full.status,current_question:full.current_question});
+      setTitle(full.title);setQuestions(qs||[]);setEditingId(null);setPrompt("");setOpts(["",""]);setCorrect("0");
+      setView(draft?"editor":"detail");
+    }catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+  async function create(){
+    setBusy(true);setMessage("");
+    try{
+      const created=await createQuizSession(title);
+      setSession({session_id:created.session_id,session_code:created.session_code,title,status:"waiting",current_question:0});
+      setQuestions([]);setEditingId(null);setView("editor");setMessage("Draft sesi berhasil dibuat. Kamu bisa mengeditnya sebelum dimulai.");
+    }catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+  function resetQuestionForm(){
+    setEditingId(null);setPrompt("");setOpts(["",""]);setCorrect("0");
+  }
+  function editQuestion(q){
+    setEditingId(q.id);setPrompt(q.prompt);setOpts([...q.options]);setCorrect(String(q.correct_option));setMessage("");
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  async function saveQuestion(e){
+    e.preventDefault();setBusy(true);setMessage("");
+    try{
+      const payload={prompt:prompt.trim(),options:opts.map(x=>x.trim()),correctOption:Number(correct),durationSeconds:20};
+      if(editingId){
+        await updateQuizQuestion(session.session_id,editingId,payload);
+        setMessage("Perubahan pertanyaan berhasil disimpan.");
+      }else{
+        await addQuizQuestion(session.session_id,{...payload,position:questions.length+1});
+        setMessage("Pertanyaan berhasil ditambahkan.");
+      }
+      setQuestions(await getHostQuestions(session.session_id));resetQuestionForm();
+    }catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+  async function removeQuestion(id){
+    if(!window.confirm("Hapus pertanyaan ini?"))return;
+    setBusy(true);setMessage("");
+    try{await deleteQuizQuestion(session.session_id,id);setQuestions(await getHostQuestions(session.session_id));if(editingId===id)resetQuestionForm();setMessage("Pertanyaan berhasil dihapus.");}
+    catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+  async function saveTitle(){
+    setBusy(true);setMessage("");
+    try{await updateDraftSessionTitle(session.session_id,title);setSession(old=>({...old,title}));setMessage("Nama sesi berhasil diperbarui.");}
+    catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+  async function runAction(fn){
+    setBusy(true);setMessage("");
+    try{await fn(session.session_id);if(fn===startQuizSession){setSession(old=>({...old,status:"active",current_question:1}));setView("detail");}else if(fn===finishQuizSession){setSession(old=>({...old,status:"finished"}));}else if(fn===advanceQuizQuestion){const full=await getHostSession(session.session_id);setSession(old=>({...old,status:full.status,current_question:full.current_question}));}setMessage("Perintah berhasil dijalankan.");}
+    catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
+
+  return <main className="host-page page-shell">
+    <header className="topbar"><Brand/><div className="admin-nav">
+      <button className={view==="create"?"admin-nav-button active":"admin-nav-button"} onClick={()=>{setSession(null);setView("create");}}>Buat sesi</button>
+      <button className={view==="history"?"admin-nav-button active":"admin-nav-button"} onClick={()=>{setView("history");loadHistory();}}>Riwayat sesi</button>
+      <button className="logout-button" onClick={async()=>{await signOutAdmin();location.href="/admin";}}><LogOut size={16}/> Keluar</button>
+    </div></header>
+    <section className="dashboard-head"><span className="eyebrow"><ShieldCheck size={15}/> ADMIN CONTROL CENTER</span><h1>Dashboard <em>Admin.</em></h1><p>Kelola sesi dan pastikan kompetisi berjalan lancar.</p></section>
+
+    {view==="history"?<section className="panel session-history">
+      <div className="section-heading"><div><span className="eyebrow">SESSION ARCHIVE</span><h2>Riwayat sesi quiz</h2><p>Pilih draft untuk melanjutkan pengeditan, atau buka sesi yang sudah dimulai.</p></div><button className="secondary-button history-refresh" onClick={loadHistory} disabled={historyBusy}>{historyBusy?"Memuat...":"↻ Refresh"}</button></div>
+      {historyBusy?<p className="history-empty">Memuat riwayat sesi...</p>:historyError?<p className="notice">{historyError}</p>:history.length===0?<div className="history-empty"><strong>Belum ada riwayat sesi.</strong><span>Sesi yang kamu buat akan muncul di sini.</span><button className="full-button" onClick={()=>setView("create")}>Buat sesi pertama</button></div>:<div className="history-list">{history.map(item=><article className="history-item" key={item.id} role="button" tabIndex={0} onClick={()=>openSession(item)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSession(item);}}}>
+        <div className="history-main"><span className="history-date">{new Date(item.created_at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><h3>{item.title}</h3><span className="history-code">KODE: {item.code}</span></div>
+        <div className="history-meta"><span className={`history-status status-${item.status}`}>{item.status==="finished"?"Selesai":item.status==="active"?"Berlangsung":"Draft · Belum dimulai"}</span><small>{item.current_question} soal berjalan/terakhir</small></div>
+      </article>)}</div>}
+    </section>:view==="create"&&!session?<section className="panel host-create"><span className="eyebrow">NEW COMPETITION</span><h2>Buat sesi permainan</h2><p>Sesi akan tersimpan sebagai draft dan bisa diedit sebelum kompetisi dimulai.</p><label>Judul sesi</label><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button className="full-button" onClick={create} disabled={busy}>Buat draft sesi <ArrowRight size={17}/></button></section>:session&&view==="editor"?<>
+      <section className="session-banner"><div><span className="eyebrow">DRAFT SESSION · GAME PIN</span><h2>{session.session_code}</h2><p>Kode peserta baru bisa digunakan setelah sesi dimulai.</p></div><div className="session-stat"><Users size={21}/><b>{questions.length}/15</b><small>PERTANYAAN</small></div></section>
+      <section className="panel question-builder" style={{marginBottom:24}}>
+        <span className="eyebrow">SESSION SETTINGS</span><h2>Edit nama sesi</h2><label>Judul sesi</label><div className="join-input-row"><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button type="button" onClick={saveTitle} disabled={busy||!title.trim()}>Simpan nama</button></div>
+      </section>
+      <div className="host-grid">
+        <section className="panel question-builder"><div className="section-heading"><div><span className="eyebrow">QUESTION BUILDER</span><h2>{editingId?"Edit pertanyaan":"Tambah pertanyaan"}</h2></div><span className="question-counter">{questions.length}/15</span></div>
+          {questions.map(q=><div className="history-item" key={q.id}><div className="history-main"><span className="history-date">PERTANYAAN {q.position}</span><h3>{q.prompt}</h3><span className="history-code">{q.options.length} opsi · Jawaban benar: {String.fromCharCode(65+q.correct_option)}</span></div><div className="history-meta"><button type="button" className="secondary-button" onClick={()=>editQuestion(q)}>Edit</button><button type="button" className="danger-button" onClick={()=>removeQuestion(q.id)} disabled={busy}>Hapus</button></div></div>)}
+          {questions.length===0&&<p className="history-empty">Belum ada pertanyaan. Tambahkan pertanyaan pertamamu.</p>}
+          {questions.length<15||editingId?<form onSubmit={saveQuestion} style={{marginTop:24}}><label>{editingId?"Pertanyaan":"Pertanyaan baru"}</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={1000} rows={3} required placeholder="Tulis pertanyaan di sini..."/>
+            {opts.map((v,i)=><div key={i} className="option-field"><label>Opsi {String.fromCharCode(65+i)}</label><input value={v} onChange={e=>setOpts(old=>old.map((x,j)=>i===j?e.target.value:x))} placeholder={`Tulis opsi ${String.fromCharCode(65+i)}`} required/></div>)}
+            {opts.length<6&&<button type="button" className="add-option-button" onClick={()=>setOpts(old=>[...old,""])}>+ Tambah opsi</button>}
+            {opts.length>2&&<button type="button" className="add-option-button" onClick={()=>{setOpts(old=>old.slice(0,-1));setCorrect(old=>String(Math.min(Number(old),opts.length-2)));}}>− Hapus opsi terakhir</button>}
+            <label>Jawaban yang benar</label><select value={correct} onChange={e=>setCorrect(e.target.value)}>{opts.map((_,i)=><option value={i} key={i}>Opsi {String.fromCharCode(65+i)}</option>)}</select>
+            <button className="full-button" disabled={busy}>{editingId?"Simpan perubahan":"Simpan pertanyaan"} <CheckCircle2 size={17}/></button>
+            {editingId&&<button type="button" className="secondary-button" onClick={resetQuestionForm}>Batal edit</button>}
+          </form>:<p className="notice">Batas 15 pertanyaan sudah tercapai.</p>}
+        </section>
+        <section className="panel host-controls"><span className="eyebrow">READY CHECK</span><h2>Mulai kompetisi</h2><p>Pastikan judul dan seluruh pertanyaan sudah benar. Setelah dimulai, draft tidak bisa diedit lagi.</p><div className="control-progress"><span style={{width:`${(questions.length/15)*100}%`}}/></div><div className="control-progress-label"><span>Soal tersimpan</span><b>{questions.length} / 15</b></div><button className="full-button" disabled={busy||questions.length===0} onClick={()=>runAction(startQuizSession)}>Mulai kompetisi <Zap size={17}/></button></section>
+      </div>
+    </>:session&&view==="detail"?<section className="panel session-history"><button className="secondary-button history-back" onClick={()=>{setView("history");loadHistory();}}>← Kembali ke riwayat</button><span className="eyebrow">SESSION DETAILS</span><h2>{session.title}</h2><div className="session-detail-grid"><div><span>Kode permainan</span><strong>{session.session_code}</strong></div><div><span>Status sesi</span><strong>{session.status==="finished"?"Selesai":"Berlangsung"}</strong></div><div><span>Pertanyaan aktif/terakhir</span><strong>{session.current_question}</strong></div><div><span>Total pertanyaan</span><strong>{questions.length}</strong></div></div><div className="history-list">{questions.map(q=><div className="history-item" key={q.id}><div className="history-main"><span className="history-date">PERTANYAAN {q.position}</span><h3>{q.prompt}</h3></div></div>)}</div>{session.status==="active"&&<div className="host-controls" style={{marginTop:24}}><h2>Kontrol permainan</h2><button className="full-button" disabled={busy} onClick={()=>runAction(advanceQuizQuestion)}>Soal berikutnya / akhiri</button><button className="danger-button" disabled={busy} onClick={()=>runAction(finishQuizSession)}>Akhiri sesi sekarang</button></div>}</section>:null}
+    {message&&<p className="notice host-message">{message}</p>}<footer className="host-footer">ASCEND QUIZ · ADMIN CONSOLE</footer>
+  </main>;
 }
 
 export default function App(){return <Routes><Route path="/" element={<Home/>}/><Route path="/join" element={<Join/>}/><Route path="/play" element={<Play/>}/><Route path="/results" element={<Results/>}/><Route path="/admin" element={<Admin/>}/><Route path="/host" element={<Host/>}/><Route path="*" element={<Home/>}/></Routes>;}
