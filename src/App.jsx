@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Award, CheckCircle2, Clock3, Crown, GraduationCap, LogOut, Medal, ShieldCheck, Sparkles, Trophy, Users, Zap } from "lucide-react";
-import { addQuizQuestion, advanceParticipantQuestion, clearParticipantCredential, createQuizSession, deleteQuizQuestion, finishQuizSession, getCurrentQuestion, getHostQuestions, getHostSession, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer, updateDraftSessionTitle, updateQuizQuestion } from "./lib/quizApi.js";
+import { addQuizQuestion, advanceParticipantQuestion, clearParticipantCredential, createQuizSession, deleteQuizQuestion, finishQuizSession, getCurrentQuestion, getHostQuestions, getHostSession, getParticipantCredential, getQuizLeaderboard, getAdminSessions, joinQuiz, signInAdmin, signOutAdmin, startQuizSession, submitQuizAnswer, updateDraftSessionTitle, updateQuizQuestion, updateSessionQuestionLimit } from "./lib/quizApi.js";
 
 function Brand({light=false}) {
   return <Link className={`brand ${light ? "brand-light" : ""}`} to="/">
@@ -101,6 +101,7 @@ function Host() {
   const [correct,setCorrect]=useState("0");
   const [duration,setDuration]=useState("20");
   const [basePoints,setBasePoints]=useState("500");
+  const [questionLimit,setQuestionLimit]=useState("15");
   const [leaderboard,setLeaderboard]=useState([]);
   const [questions,setQuestions]=useState([]);
   const [editingId,setEditingId]=useState(null);
@@ -121,7 +122,7 @@ function Host() {
       const draft=full.status==="waiting";
       const qs=await getHostQuestions(item.id);
       setSession({session_id:full.id,session_code:full.code,title:full.title,status:full.status,current_question:full.current_question});
-      setTitle(full.title);setQuestions(qs||[]);setEditingId(null);setPrompt("");setOpts(["",""]);setCorrect("0");setDuration("20");setBasePoints("500");
+      setTitle(full.title);setQuestions(qs||[]);setQuestionLimit(String(full.question_limit||15));setEditingId(null);setPrompt("");setOpts(["",""]);setCorrect("0");setDuration("20");setBasePoints("500");
       setView(draft?"editor":"detail");
     }catch(e){setMessage(e.message);}
     finally{setBusy(false);}
@@ -131,7 +132,7 @@ function Host() {
     try{
       const created=await createQuizSession(title);
       setSession({session_id:created.session_id,session_code:created.session_code,title,status:"waiting",current_question:0});
-      setQuestions([]);setEditingId(null);setView("editor");setMessage("Draft sesi berhasil dibuat. Kamu bisa mengeditnya sebelum dimulai.");
+      setQuestions([]);setQuestionLimit("15");setEditingId(null);setView("editor");setMessage("Draft sesi berhasil dibuat. Kamu bisa mengeditnya sebelum dimulai.");
     }catch(e){setMessage(e.message);}
     finally{setBusy(false);}
   }
@@ -164,6 +165,12 @@ function Host() {
     catch(e){setMessage(e.message);}
     finally{setBusy(false);}
   }
+  async function saveQuestionLimit(){
+    setBusy(true);setMessage("");
+    try{await updateSessionQuestionLimit(session.session_id,Number(questionLimit));setMessage("Target jumlah soal berhasil disimpan.");}
+    catch(e){setMessage(e.message);}
+    finally{setBusy(false);}
+  }
   async function saveTitle(){
     setBusy(true);setMessage("");
     try{await updateDraftSessionTitle(session.session_id,title);setSession(old=>({...old,title}));setMessage("Nama sesi berhasil diperbarui.");}
@@ -192,12 +199,12 @@ function Host() {
         <div className="history-meta"><span className={`history-status status-${item.status}`}>{item.status==="finished"?"Selesai":item.status==="active"?"Berlangsung":"Draft · Belum dimulai"}</span><small>{item.current_question} soal berjalan/terakhir</small></div>
       </article>)}</div>}
     </section>:view==="create"&&!session?<section className="panel host-create"><span className="eyebrow">NEW COMPETITION</span><h2>Buat sesi permainan</h2><p>Sesi akan tersimpan sebagai draft dan bisa diedit sebelum kompetisi dimulai.</p><label>Judul sesi</label><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button className="full-button" onClick={create} disabled={busy}>Buat draft sesi <ArrowRight size={17}/></button></section>:session&&view==="editor"?<>
-      <section className="session-banner"><div><span className="eyebrow">DRAFT SESSION · GAME PIN</span><h2>{session.session_code}</h2><p>Kamu masih bisa mengubah judul dan pertanyaan selama sesi belum dimulai.</p></div><div className="session-stat"><Users size={21}/><b>{questions.length}/15</b><small>PERTANYAAN</small></div></section>
+      <section className="session-banner"><div><span className="eyebrow">DRAFT SESSION · GAME PIN</span><h2>{session.session_code}</h2><p>Kamu masih bisa mengubah judul dan pertanyaan selama sesi belum dimulai.</p></div><div className="session-stat"><Users size={21}/><b>{questions.length}/{questionLimit}</b><small>PERTANYAAN</small></div></section>
       <section className="panel question-builder" style={{marginBottom:24}}>
-        <span className="eyebrow">SESSION SETTINGS</span><h2>Edit nama sesi</h2><label>Judul sesi</label><div className="join-input-row"><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button type="button" onClick={saveTitle} disabled={busy||!title.trim()}>Simpan nama</button></div>
+        <span className="eyebrow">SESSION SETTINGS</span><h2>Edit nama sesi</h2><label>Judul sesi</label><div className="join-input-row"><input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80}/><button type="button" onClick={saveTitle} disabled={busy||!title.trim()}>Simpan nama</button></div><label>Jumlah soal yang ingin dibuat</label><div className="join-input-row"><input type="number" min="1" max="100" value={questionLimit} onChange={e=>setQuestionLimit(e.target.value)} /><button type="button" onClick={saveQuestionLimit} disabled={busy||!questionLimit||Number(questionLimit)<1||Number(questionLimit)>100||questions.length>Number(questionLimit)}>Simpan jumlah</button></div><small className="history-detail-note">Tentukan sendiri jumlah soal, misalnya 5, 10, 20, atau maksimal 100 soal. Jumlah ini bisa diubah selama sesi masih draft dan tidak boleh lebih sedikit dari soal yang sudah dibuat.</small>
       </section>
       <div className="host-grid">
-        <section className="panel question-builder"><div className="section-heading"><div><span className="eyebrow">QUESTION BUILDER</span><h2>{editingId?"Edit pertanyaan":"Tambah pertanyaan"}</h2></div><span className="question-counter">{questions.length}/15</span></div>
+        <section className="panel question-builder"><div className="section-heading"><div><span className="eyebrow">QUESTION BUILDER</span><h2>{editingId?"Edit pertanyaan":"Tambah pertanyaan"}</h2></div><span className="question-counter">{questions.length}/{questionLimit}</span></div>
           {questions.map(q=><div className="history-item" key={q.id}><div className="history-main"><span className="history-date">PERTANYAAN {q.position}</span><h3>{q.prompt}</h3><span className="history-code">{q.options.length} opsi · Jawaban benar: {String.fromCharCode(65+q.correct_option)}</span></div><div className="history-meta"><button type="button" className="secondary-button" onClick={()=>editQuestion(q)}>Edit</button><button type="button" className="danger-button" onClick={()=>removeQuestion(q.id)} disabled={busy}>Hapus</button></div></div>)}
           {questions.length===0&&<p className="history-empty">Belum ada pertanyaan. Tambahkan pertanyaan pertamamu.</p>}
           {questions.length<15||editingId?<form onSubmit={saveQuestion} style={{marginTop:24}}><label>{editingId?"Pertanyaan":"Pertanyaan baru"}</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} maxLength={1000} rows={3} required placeholder="Tulis pertanyaan di sini..."/>
@@ -210,9 +217,9 @@ function Host() {
             <label>Jawaban yang benar</label><select value={correct} onChange={e=>setCorrect(e.target.value)}>{opts.map((_,i)=><option value={i} key={i}>Opsi {String.fromCharCode(65+i)}</option>)}</select>
             <button className="full-button" disabled={busy}>{editingId?"Simpan perubahan":"Simpan pertanyaan"} <CheckCircle2 size={17}/></button>
             {editingId&&<button type="button" className="secondary-button" onClick={resetQuestionForm}>Batal edit</button>}
-          </form>:<p className="notice">Batas 15 pertanyaan sudah tercapai.</p>}
+          </form>:<p className="notice">Target {questionLimit} soal sudah tercapai. Ubah target jumlah soal jika ingin menambahkan lagi.</p>}
         </section>
-        <section className="panel host-controls"><span className="eyebrow">READY CHECK</span><h2>Mulai kompetisi</h2><p>Pastikan judul dan seluruh pertanyaan sudah benar. Setelah dimulai, draft tidak bisa diedit lagi.</p><div className="control-progress"><span style={{width:`${(questions.length/15)*100}%`}}/></div><div className="control-progress-label"><span>Soal tersimpan</span><b>{questions.length} / 15</b></div><button className="full-button" disabled={busy||questions.length===0} onClick={()=>runAction(startQuizSession)}>Mulai kompetisi <Zap size={17}/></button></section>
+        <section className="panel host-controls"><span className="eyebrow">READY CHECK</span><h2>Mulai kompetisi</h2><p>Pastikan jumlah soal sudah sesuai target. Setelah dimulai, draft tidak bisa diedit lagi.</p><div className="control-progress"><span style={{width:`${Math.min(100,(questions.length/Math.max(1,Number(questionLimit)))*100)}%`}}/></div><div className="control-progress-label"><span>Soal tersimpan</span><b>{questions.length} / {questionLimit}</b></div><button className="full-button" disabled={busy||questions.length!==Number(questionLimit)} onClick={()=>runAction(startQuizSession)}>Mulai kompetisi <Zap size={17}/></button>{questions.length!==Number(questionLimit)&&<small className="history-detail-note">Tambahkan {Math.max(0,Number(questionLimit)-questions.length)} soal lagi untuk memulai.</small>}</section>
       </div>
     </>:session&&view==="detail"?<section className="panel session-history"><button className="secondary-button history-back" onClick={()=>{setView("history");loadHistory();}}>← Kembali ke riwayat</button><span className="eyebrow">SESSION DETAILS</span><h2>{session.title}</h2><div className="session-detail-grid"><div><span>Kode permainan</span><strong>{session.session_code}</strong></div><div><span>Status sesi</span><strong>{session.status==="finished"?"Selesai":"Berlangsung"}</strong></div><div><span>Pertanyaan aktif/terakhir</span><strong>{session.current_question}</strong></div><div><span>Total pertanyaan</span><strong>{questions.length}</strong></div></div><div className="history-list">{questions.map(q=><div className="history-item" key={q.id}><div className="history-main"><span className="history-date">PERTANYAAN {q.position} · {q.duration_seconds} DETIK · {q.base_points||500} POIN</span><h3>{q.prompt}</h3></div></div>)}</div><section className="panel leaderboard-panel admin-live-board" style={{marginTop:24}}><div className="leaderboard-title"><div><span className="eyebrow">LIVE STANDINGS</span><h2>Leaderboard</h2></div><span className="participant-count"><Users size={15}/> {leaderboard.length} peserta</span></div><div className="leaderboard-list">{leaderboard.map(row=><div className="leader-row" key={row.rank}><b className="leader-rank">{String(row.rank).padStart(2,"0")}</b><span className="leader-avatar">{row.display_name.slice(0,1).toUpperCase()}</span><span className="leader-name"><b>{row.display_name}</b><small>{row.class_name}</small></span><strong>{row.score.toLocaleString("id-ID")} <small>pts</small></strong></div>)}{leaderboard.length===0&&<p className="history-empty">Peserta dan skor akan muncul di sini.</p>}</div></section>{session.status==="active"&&<div className="host-controls" style={{marginTop:24}}><h2>Kontrol permainan</h2><p>Peserta berpindah soal masing-masing. Admin tidak perlu mengatur soal berikutnya.</p><button className="danger-button" disabled={busy} onClick={()=>runAction(finishQuizSession)}>Akhiri sesi sekarang</button></div>}</section>:null}
     {message&&<p className="notice host-message">{message}</p>}<footer className="host-footer">ASCEND QUIZ · ADMIN CONSOLE</footer>
