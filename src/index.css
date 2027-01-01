@@ -366,3 +366,41 @@ body{
   .panel input,.panel textarea,.panel select{font-size:16px}
   .full-button,.secondary-button,.danger-button{min-height:48px}
 }
+
+/* Keep the Beranda button clear of the ASCEND brand in the history header */
+.results-page .game-header{
+  gap:18px;
+}
+.results-page .game-header .brand{
+  flex:0 1 auto;
+  min-width:0;
+}
+.results-page .game-header .secondary-button{
+  flex:0 0 auto;
+  width:auto;
+  min-width:104px;
+  margin:0;
+  padding:11px 18px;
+  white-space:nowrap;
+}
+@media(max-width:420px){
+  .results-page .game-header{
+    padding:0 14px;
+    gap:10px;
+  }
+  .results-page .game-header .brand{
+    gap:6px;
+  }
+  .results-page .game-header .brand img{
+    width:34px;
+    height:34px;
+  }
+  .results-page .game-header .brand strong{
+    font-size:16px;
+  }
+  .results-page .game-header .secondary-button{
+    min-width:0;
+    padding:9px 12px;
+    font-size:10px;
+  }
+}
