@@ -63,7 +63,8 @@ function Play() {
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(id);},[]);
   useEffect(()=>{setChoice(null);setSent(Boolean(q?.has_answered));setError("");},[q?.position]);
   const remaining=useMemo(()=>{if(!q?.question_started_at||!q?.duration_seconds)return null;return Math.max(0,Math.ceil(q.duration_seconds-(now-Date.parse(q.question_started_at))/1000));},[q,now]);
-  async function send(){if(choice===null)return;try{await submitQuizAnswer(choice);setSent(true);const latest=await getCurrentQuestion();setQ(latest);}catch(e){setError(e.message);}}\n  async function next(){try{await advanceParticipantQuestion();setChoice(null);setSent(false);setError("");const latest=await getCurrentQuestion();setQ(latest);}catch(e){setError(e.message);}}
+  async function send(){if(choice===null)return;try{await submitQuizAnswer(choice);setSent(true);const latest=await getCurrentQuestion();setQ(latest);}catch(e){setError(e.message);}}
+  async function next(){try{await advanceParticipantQuestion();setChoice(null);setSent(false);setError("");const latest=await getCurrentQuestion();setQ(latest);}catch(e){setError(e.message);}}
   if(!credential)return null;
   return <main className="game-page"><header className="game-header"><Brand/><div className="participant-chip"><span className="avatar">{credential.displayName.slice(0,1).toUpperCase()}</span><span><b>{credential.displayName}</b><small>{credential.className}</small></span></div></header>
     <section className="game-content">{!q?<div className="panel game-panel"><div className="loader-mark"><span/></div><h1>Menyiapkan arena...</h1><p>Mohon tunggu sebentar.</p></div>:q.status==="waiting"?<div className="panel waiting-panel"><div className="waiting-art"><div className="waiting-ring"/><img src="/images/ascend-logo.webp" alt="ASCEND"/></div><span className="eyebrow">YOU ARE IN</span><h1>Kamu sudah bergabung!</h1><p>Yeay, identitasmu sudah tercatat. Tetap di halaman ini, host akan segera memulai permainan.</p><div className="waiting-status"><span className="live-dot"/> MENUNGGU HOST MEMULAI</div><small className="muted">Kode permainan: <b>{credential.code}</b></small></div>:q.status==="finished"?<div className="panel game-panel"><Trophy className="large-icon"/><h1>Permainan selesai!</h1><p>Mengambil hasil akhir...</p></div>:<div className="quiz-layout">
@@ -106,7 +107,9 @@ function Host() {
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
 
-  useEffect(()=>{if(view!=="detail"||!session)return;let alive=true;const load=async()=>{try{const rows=await getQuizLeaderboard(session.session_code);if(alive)setLeaderboard(rows||[]);}catch(e){if(alive)setMessage(e.message);}};load();const id=setInterval(load,2500);return()=>{alive=false;clearInterval(id);};},[view,session?.session_code]);\n\n  async function loadHistory(){
+  useEffect(()=>{if(view!=="detail"||!session)return;let alive=true;const load=async()=>{try{const rows=await getQuizLeaderboard(session.session_code);if(alive)setLeaderboard(rows||[]);}catch(e){if(alive)setMessage(e.message);}};load();const id=setInterval(load,2500);return()=>{alive=false;clearInterval(id);};},[view,session?.session_code]);
+
+  async function loadHistory(){
     setHistoryBusy(true);setHistoryError("");
     try{setHistory(await getAdminSessions());}catch(e){setHistoryError(e.message);}
     finally{setHistoryBusy(false);}
@@ -201,7 +204,10 @@ function Host() {
             {opts.map((v,i)=><div key={i} className="option-field"><label>Opsi {String.fromCharCode(65+i)}</label><input value={v} onChange={e=>setOpts(old=>old.map((x,j)=>i===j?e.target.value:x))} placeholder={`Tulis opsi ${String.fromCharCode(65+i)}`} required/></div>)}
             {opts.length<6&&<button type="button" className="add-option-button" onClick={()=>setOpts(old=>[...old,""])}>+ Tambah opsi</button>}
             {opts.length>2&&<button type="button" className="add-option-button" onClick={()=>{setOpts(old=>old.slice(0,-1));setCorrect(old=>String(Math.min(Number(old),opts.length-2)));}}>− Hapus opsi terakhir</button>}
-            <label>Durasi menjawab (detik)</label><input type="number" min="5" max="180" value={duration} onChange={e=>setDuration(e.target.value)} required/>\n            <label>Nilai dasar (poin)</label><input type="number" min="1" max="1000" value={basePoints} onChange={e=>setBasePoints(e.target.value)} required/>\n            <small className="history-detail-note">Jawaban benar mendapat nilai dasar + bonus kecepatan hingga 50% dari nilai dasar. Jawaban salah mendapat 0.</small>\n            <label>Jawaban yang benar</label><select value={correct} onChange={e=>setCorrect(e.target.value)}>{opts.map((_,i)=><option value={i} key={i}>Opsi {String.fromCharCode(65+i)}</option>)}</select>
+            <label>Durasi menjawab (detik)</label><input type="number" min="5" max="180" value={duration} onChange={e=>setDuration(e.target.value)} required/>
+            <label>Nilai dasar (poin)</label><input type="number" min="1" max="1000" value={basePoints} onChange={e=>setBasePoints(e.target.value)} required/>
+            <small className="history-detail-note">Jawaban benar mendapat nilai dasar + bonus kecepatan hingga 50% dari nilai dasar. Jawaban salah mendapat 0.</small>
+            <label>Jawaban yang benar</label><select value={correct} onChange={e=>setCorrect(e.target.value)}>{opts.map((_,i)=><option value={i} key={i}>Opsi {String.fromCharCode(65+i)}</option>)}</select>
             <button className="full-button" disabled={busy}>{editingId?"Simpan perubahan":"Simpan pertanyaan"} <CheckCircle2 size={17}/></button>
             {editingId&&<button type="button" className="secondary-button" onClick={resetQuestionForm}>Batal edit</button>}
           </form>:<p className="notice">Batas 15 pertanyaan sudah tercapai.</p>}
