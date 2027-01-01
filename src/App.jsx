@@ -47,7 +47,7 @@ function Home() {
 function Join() {
   const [params]=useSearchParams();const nav=useNavigate();
   const [code,setCode]=useState(params.get("code")||"");const [name,setName]=useState("");const [klass,setKlass]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);
-  async function go(e){e.preventDefault();setBusy(true);setError("");try{await joinQuiz(code,name,klass);nav("/play");}catch(x){setError(x.message);}finally{setBusy(false);}}
+  async function go(e){e.preventDefault();setBusy(true);setError("");try{const normalizedCode=code.trim().toUpperCase();const history=JSON.parse(localStorage.getItem("ascend-participant-history")||"[]");const previous=history.find(item=>item.code===normalizedCode&&item.displayName.trim().toLowerCase()===name.trim().toLowerCase()&&item.className.trim().toLowerCase()===klass.trim().toLowerCase());if(previous){nav("/my-games?code="+encodeURIComponent(normalizedCode));return;}await joinQuiz(code,name,klass);nav("/play");}catch(x){setError(x.message);}finally{setBusy(false);}}
   return <main className="auth-page"><div className="auth-orb orb-left"/><div className="auth-orb orb-right"/><Brand/><section className="panel auth-panel"><span className="eyebrow"><GraduationCap size={15}/> PARTICIPANT REGISTRATION</span><h1>Ready to <em>ascend?</em></h1><p className="panel-intro">Lengkapi identitasmu untuk bergabung ke dalam permainan.</p><form onSubmit={go}>
     <label>Nama lengkap</label><input value={name} onChange={e=>setName(e.target.value)} minLength={2} maxLength={40} placeholder="Nama yang akan tampil di leaderboard" required/>
     <label>Kelas</label><input value={klass} onChange={e=>setKlass(e.target.value)} placeholder="Contoh: XI-2" maxLength={40} required/>
