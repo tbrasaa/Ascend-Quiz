@@ -57,6 +57,10 @@ export async function getHostQuestions(sessionId) {
   return unwrap(await requireClient().rpc("host_get_questions", { p_session_id: sessionId }));
 }
 
+export async function updateSessionQuestionLimit(sessionId, questionLimit) {
+  return unwrap(await requireClient().rpc("host_update_session_question_limit", { p_session_id: sessionId, p_question_limit: questionLimit }));
+}
+
 export async function updateDraftSessionTitle(sessionId, title) {
   return unwrap(await requireClient().rpc("host_update_session_title", { p_session_id: sessionId, p_title: title }));
 }
