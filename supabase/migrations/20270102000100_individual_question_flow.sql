@@ -178,4 +178,5 @@ grant execute on function public.host_add_question(uuid,integer,text,jsonb,integ
 revoke execute on function public.host_update_question(uuid,uuid,text,jsonb,integer,integer) from public,anon;
 revoke execute on function public.host_update_question(uuid,uuid,text,jsonb,integer,integer,integer) from public,anon;
 grant execute on function public.host_update_question(uuid,uuid,text,jsonb,integer,integer,integer) to authenticated;
+revoke execute on function public.host_get_questions(uuid) from public,anon;
 grant execute on function public.host_get_questions(uuid) to authenticated;
