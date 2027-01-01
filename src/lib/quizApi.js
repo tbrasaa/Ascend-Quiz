@@ -48,7 +48,8 @@ export async function addQuizQuestion(sessionId, question) {
     p_prompt: question.prompt,
     p_options: question.options,
     p_correct_option: question.correctOption,
-    p_duration_seconds: question.durationSeconds ?? 20
+    p_duration_seconds: question.durationSeconds ?? 20,
+    p_base_points: question.basePoints ?? 500
   }));
 }
 
@@ -67,7 +68,8 @@ export async function updateQuizQuestion(sessionId, questionId, question) {
     p_prompt: question.prompt,
     p_options: question.options,
     p_correct_option: question.correctOption,
-    p_duration_seconds: question.durationSeconds ?? 20
+    p_duration_seconds: question.durationSeconds ?? 20,
+    p_base_points: question.basePoints ?? 500
   }));
 }
 
@@ -81,6 +83,15 @@ export async function startQuizSession(sessionId) {
 
 export async function advanceQuizQuestion(sessionId) {
   return unwrap(await requireClient().rpc("host_advance_question", { p_session_id: sessionId }));
+}
+
+export async function advanceParticipantQuestion() {
+  const credential = getParticipantCredential();
+  if (!credential) throw new Error("Sesi peserta tidak ditemukan. Silakan bergabung kembali.");
+  return unwrap(await requireClient().rpc("participant_advance_question", {
+    p_participant_id: credential.participantId,
+    p_access_token: credential.accessToken
+  }));
 }
 
 export async function finishQuizSession(sessionId) {
