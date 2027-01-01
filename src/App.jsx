@@ -75,7 +75,10 @@ function Play() {
 }
 
 function ParticipantHistory() {
-  const history=JSON.parse(localStorage.getItem("ascend-participant-history")||"[]");
+  const [params]=useSearchParams();
+  const selectedCode=params.get("code")?.trim().toUpperCase();
+  const allHistory=JSON.parse(localStorage.getItem("ascend-participant-history")||"[]");
+  const history=selectedCode?allHistory.filter(item=>item.code===selectedCode):allHistory;
   return <main className="results-page"><header className="game-header"><Brand/><Link className="secondary-button" to="/">Beranda</Link></header><section className="results-content participant-history-content"><div className="results-heading"><span className="eyebrow">YOUR ASCEND JOURNEY</span><h1>Riwayat <em>permainan.</em></h1><p>Daftar sesi ASCEND QUIZ yang pernah kamu ikuti di perangkat ini.</p></div><section className="panel leaderboard-panel"><div className="leaderboard-title"><div><span className="eyebrow">YOUR RECORDS</span><h2>Riwayat permainan</h2></div><span className="participant-count">{history.length} sesi</span></div>{history.length===0?<div className="history-empty"><strong>Belum ada riwayat permainan.</strong><span>Sesi yang kamu ikuti akan tercatat di sini.</span></div>:<div className="participant-history-list">{history.map((item,index)=><article className="history-item" key={`${item.code}-${item.joinedAt}-${index}`}><div className="history-main"><span className="history-date">{new Date(item.joinedAt).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><h3>{item.title}</h3><span className="history-code">KODE: {item.code}</span><small>{item.displayName} · {item.className}</small></div><span className="history-status status-finished">Diikuti</span></article>)}</div>}<Link className="full-button participant-home-button" to="/">Kembali ke halaman utama <ArrowRight size={17}/></Link></section></section><footer className="game-footer">ASCEND QUIZ <span>•</span> YOUR JOURNEY, YOUR PROGRESS</footer></main>;
 }
 
