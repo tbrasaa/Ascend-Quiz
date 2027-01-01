@@ -125,7 +125,7 @@ export async function joinQuiz(code, displayName, className) {
     p_class_name: className.trim()
   }));
   const participant = data[0];
-  sessionStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify({
+  const history = JSON.parse(localStorage.getItem("ascend-participant-history") || "[]");\n  history.unshift({ title: participant.session_title, code: code.trim().toUpperCase(), displayName: displayName.trim(), className: className.trim(), joinedAt: new Date().toISOString() });\n  localStorage.setItem("ascend-participant-history", JSON.stringify(history.slice(0, 50)));\n  sessionStorage.setItem(PARTICIPANT_STORAGE_KEY, JSON.stringify({
     participantId: participant.participant_id,
     accessToken: participant.access_token,
     sessionId: participant.session_id,
