@@ -307,3 +307,62 @@ body:has(.host-page){
 .leaderboard-expanded .leader-name b{font-size:16px}.leaderboard-expanded .leader-row>strong{font-size:17px}
 .participant-history-content{max-width:900px}.participant-history-list{display:grid;gap:12px}.participant-history-list .history-item{align-items:center}.participant-history-list .history-main small{display:block;margin-top:5px;color:#80675d}.participant-home-button{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;text-decoration:none}
 @media(max-width:650px){.admin-live-board .leaderboard-title{flex-direction:column}.leaderboard-actions{width:100%;justify-content:space-between}.leaderboard-expand-button{font-size:10px}.rank-movement{min-width:52px;font-size:9px}.leaderboard-expanded{inset:5px;padding:16px 12px}.leaderboard-expanded .leader-row{gap:8px;padding:10px 8px}.leaderboard-expanded .leader-name b{font-size:12px}.leaderboard-expanded .leader-row>strong{font-size:12px}.participant-history-list .history-item{align-items:flex-start}}
+
+
+/* Full-page backgrounds and consistent layout polish */
+html,body,#root{width:100%;min-height:100%;margin:0}
+body{
+  min-height:100vh;
+  background-color:#f7ecd8;
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(217,182,109,.19),transparent 32%),
+    radial-gradient(ellipse at 90% 82%,rgba(134,28,53,.09),transparent 34%),
+    repeating-linear-gradient(0deg,rgba(91,55,30,.018) 0,rgba(91,55,30,.018) 1px,transparent 1px,transparent 4px);
+  background-attachment:fixed;
+}
+.home-page,.auth-page,.game-page,.results-page,.host-page{
+  width:100%;
+  min-height:100vh;
+  box-sizing:border-box;
+  background-attachment:fixed;
+}
+.home-page,.game-page,.results-page{background-color:transparent}
+.auth-page{background-color:#3b0718}
+.host-page{max-width:none}
+.panel,.question-builder,.host-controls,.host-create,.session-history,.leaderboard-panel{
+  box-sizing:border-box;
+}
+.panel{
+  padding:clamp(22px,3vw,34px);
+  border-radius:8px;
+}
+.panel h1,.panel h2,.panel h3{
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+.panel p,.panel label,.panel small{
+  line-height:1.65;
+}
+.panel input,.panel textarea,.panel select,
+.join-input-row input{
+  width:100%;
+  min-height:48px;
+  box-sizing:border-box;
+  padding:12px 14px;
+  border-radius:6px;
+  font:500 14px/1.5 'DM Sans',sans-serif;
+}
+.full-button,.secondary-button,.danger-button,.admin-nav-button,.logout-button{
+  min-height:44px;
+  border-radius:6px;
+  font-family:'DM Sans',sans-serif;
+  line-height:1.35;
+}
+.leader-row,.history-item,.session-detail-grid>div,.how-grid article{
+  border-radius:6px;
+}
+@media(max-width:560px){
+  .panel{padding:22px 18px}
+  .panel input,.panel textarea,.panel select{font-size:16px}
+  .full-button,.secondary-button,.danger-button{min-height:48px}
+}
