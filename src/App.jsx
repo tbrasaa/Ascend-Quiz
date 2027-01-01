@@ -74,7 +74,12 @@ function Play() {
     </div>}</section><footer className="game-footer">ASCEND QUIZ <span>•</span> PLAY WITH EXCELLENCE</footer></main>;
 }
 
-function ParticipantHistory() {\n  const history=JSON.parse(localStorage.getItem("ascend-participant-history")||"[]");\n  return <main className="results-page"><header className="game-header"><Brand/><Link className="secondary-button" to="/">Beranda</Link></header><section className="results-content participant-history-content"><div className="results-heading"><span className="eyebrow">YOUR ASCEND JOURNEY</span><h1>Riwayat <em>permainan.</em></h1><p>Daftar sesi ASCEND QUIZ yang pernah kamu ikuti di perangkat ini.</p></div><section className="panel leaderboard-panel"><div className="leaderboard-title"><div><span className="eyebrow">YOUR RECORDS</span><h2>Riwayat permainan</h2></div><span className="participant-count">{history.length} sesi</span></div>{history.length===0?<div className="history-empty"><strong>Belum ada riwayat permainan.</strong><span>Sesi yang kamu ikuti akan tercatat di sini.</span></div>:<div className="participant-history-list">{history.map((item,index)=><article className="history-item" key={`${item.code}-${item.joinedAt}-${index}`}><div className="history-main"><span className="history-date">{new Date(item.joinedAt).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><h3>{item.title}</h3><span className="history-code">KODE: {item.code}</span><small>{item.displayName} · {item.className}</small></div><span className="history-status status-finished">Diikuti</span></article>)}</div>}<Link className="full-button participant-home-button" to="/">Kembali ke halaman utama <ArrowRight size={17}/></Link></section></section><footer className="game-footer">ASCEND QUIZ <span>•</span> YOUR JOURNEY, YOUR PROGRESS</footer></main>;\n}\n\nfunction Results() {
+function ParticipantHistory() {
+  const history=JSON.parse(localStorage.getItem("ascend-participant-history")||"[]");
+  return <main className="results-page"><header className="game-header"><Brand/><Link className="secondary-button" to="/">Beranda</Link></header><section className="results-content participant-history-content"><div className="results-heading"><span className="eyebrow">YOUR ASCEND JOURNEY</span><h1>Riwayat <em>permainan.</em></h1><p>Daftar sesi ASCEND QUIZ yang pernah kamu ikuti di perangkat ini.</p></div><section className="panel leaderboard-panel"><div className="leaderboard-title"><div><span className="eyebrow">YOUR RECORDS</span><h2>Riwayat permainan</h2></div><span className="participant-count">{history.length} sesi</span></div>{history.length===0?<div className="history-empty"><strong>Belum ada riwayat permainan.</strong><span>Sesi yang kamu ikuti akan tercatat di sini.</span></div>:<div className="participant-history-list">{history.map((item,index)=><article className="history-item" key={`${item.code}-${item.joinedAt}-${index}`}><div className="history-main"><span className="history-date">{new Date(item.joinedAt).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</span><h3>{item.title}</h3><span className="history-code">KODE: {item.code}</span><small>{item.displayName} · {item.className}</small></div><span className="history-status status-finished">Diikuti</span></article>)}</div>}<Link className="full-button participant-home-button" to="/">Kembali ke halaman utama <ArrowRight size={17}/></Link></section></section><footer className="game-footer">ASCEND QUIZ <span>•</span> YOUR JOURNEY, YOUR PROGRESS</footer></main>;
+}
+
+function Results() {
   const c=getParticipantCredential();const nav=useNavigate();const [rows,setRows]=useState([]);const [error,setError]=useState("");
   useEffect(()=>{if(!c)return;let alive=true;const load=async()=>{try{const d=await getQuizLeaderboard(c.code);if(alive)setRows(d||[]);}catch(e){if(alive)setError(e.message);}};load();const id=setInterval(load,3000);return()=>{alive=false;clearInterval(id);};},[]);
   const mine=rows.find(x=>x.display_name===c?.displayName&&x.class_name===c?.className);
@@ -102,7 +107,10 @@ function Host() {
   const [duration,setDuration]=useState("20");
   const [basePoints,setBasePoints]=useState("500");
   const [questionLimit,setQuestionLimit]=useState("15");
-  const [leaderboard,setLeaderboard]=useState([]);\n  const previousRanks=useRef({});\n  const [rankChanges,setRankChanges]=useState({});\n  const [leaderboardExpanded,setLeaderboardExpanded]=useState(false);
+  const [leaderboard,setLeaderboard]=useState([]);
+  const previousRanks=useRef({});
+  const [rankChanges,setRankChanges]=useState({});
+  const [leaderboardExpanded,setLeaderboardExpanded]=useState(false);
   const [questions,setQuestions]=useState([]);
   const [editingId,setEditingId]=useState(null);
   const [message,setMessage]=useState("");
