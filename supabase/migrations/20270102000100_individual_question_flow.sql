@@ -56,7 +56,8 @@ begin
  if not found then raise exception 'Pertanyaan tidak ditemukan.'; end if;
 end; $$;
 
-create or replace function public.host_get_questions(p_session_id uuid)
+drop function if exists public.host_get_questions(uuid);
+create function public.host_get_questions(p_session_id uuid)
 returns table(id uuid,"position" integer,prompt text,options jsonb,correct_option integer,duration_seconds integer,base_points integer)
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -150,7 +151,8 @@ begin
  return jsonb_build_object('status','advanced');
 end; $$;
 
-create or replace function public.get_session_leaderboard(p_code text)
+drop function if exists public.get_session_leaderboard(text);
+create function public.get_session_leaderboard(p_code text)
 returns table(rank bigint,display_name text,class_name text,score integer,correct_answers integer)
 language sql stable security definer set search_path = '' as $$
  select row_number() over(order by p.score desc,p.correct_answers desc,p.joined_at asc),
